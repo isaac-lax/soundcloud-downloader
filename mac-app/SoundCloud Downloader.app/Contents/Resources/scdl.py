@@ -45,6 +45,17 @@ except ImportError:
     sys.exit("yt-dlp is not installed. Run:  pip3 install yt-dlp")
 
 APPLE_MUSIC_DROP = Path.home() / "Music/Music/Media.localized/Automatically Add to Music.localized"
+APPLE_MUSIC_CANDIDATES = [
+    APPLE_MUSIC_DROP,
+    Path.home() / "Music/Music/Media/Automatically Add to Music.localized",
+    Path.home() / "Music/iTunes/iTunes Media/Automatically Add to iTunes.localized",   # older libraries
+]
+FALLBACK_DIR = Path.home() / "Downloads" / "SoundCloud Downloader"
+
+
+def apple_music_dir() -> Path | None:
+    """Apple Music's auto-import folder, if the Music app has created one on this Mac."""
+    return next((p for p in APPLE_MUSIC_CANDIDATES if p.is_dir()), None)
 
 
 def find_ffmpeg() -> str | None:
@@ -67,6 +78,27 @@ SILENCE_DB = -50.0      # anything quieter than this counts as silence
 SILENCE_MIN = 3.0       # ...if it lasts at least this many seconds
 PAD_START = 0.3         # seconds of silence to keep before the first sound
 PAD_END = 1.0           # seconds to keep after the last sound (protects fade-outs)
+
+
+def safe_filename(name: str) -> str:
+    """Make a file name Apple Music will see: no leading dots (hidden files), no path separators."""
+    name = name.replace("/", "-").replace(":", "-").strip()
+    name = name.lstrip(". ")            # ".syd - Track.mp3" would be a hidden file
+    return name or "track"
+
+
+def rescue_hidden_files(folder: Path) -> list[str]:
+    """Rename hidden .mp3 files left by older versions so Apple Music imports them."""
+    fixed = []
+    try:
+        for f in folder.glob(".*.mp3"):
+            new = f.with_name(safe_filename(f.name))
+            if new != f and not new.exists():
+                f.rename(new)
+                fixed.append(new.name)
+    except OSError:
+        pass
+    return fixed
 
 
 def fmt_time(sec: float) -> str:
@@ -150,7 +182,7 @@ class NormalizeAndExport(PostProcessor):
 
     def run(self, info):
         src = Path(info["filepath"])
-        dst = src.with_suffix(".mp3")     # yt-dlp moves this to the final folder afterwards
+        dst = src.with_name(safe_filename(src.stem) + ".mp3")   # yt-dlp moves this to the final folder afterwards
 
         pre = ""
         if self.trim:
@@ -228,8 +260,8 @@ def build_options(outdir: Path, workdir: Path, progress_hook=progress, logger=No
 
 
 def default_outdir() -> Path:
-    """Apple Music's watch folder if it exists, otherwise ./downloads."""
-    return APPLE_MUSIC_DROP if APPLE_MUSIC_DROP.is_dir() else Path("downloads").resolve()
+    """Apple Music's import folder if it exists, otherwise ~/Downloads/SoundCloud Downloader."""
+    return apple_music_dir() or FALLBACK_DIR
 
 
 def expand_urls(urls, logger=None, _depth=0):
@@ -297,6 +329,9 @@ def run_download(urls, outdir: Path, lufs: float = -14.5, normalize: bool = True
     outdir.mkdir(parents=True, exist_ok=True)
     workdir = Path(tempfile.mkdtemp(prefix="scdl-"))
 
+    for name in rescue_hidden_files(outdir):
+        print(f"Renamed hidden file so Apple Music can see it: {name}")
+
     tracks = expand_urls(urls, logger)
     emit("queue", None, tracks=tracks)
     failures = 0
@@ -363,8 +398,10 @@ def main() -> int:
     outdir = Path(args.outdir).expanduser().resolve() if args.outdir else default_outdir()
 
     print(f"Saving to {outdir}")
-    if outdir == APPLE_MUSIC_DROP:
+    if outdir == apple_music_dir():
         print("(Apple Music will import these automatically)")
+    elif not args.outdir:
+        print("(Apple Music's import folder was not found. Open the Music app once to create it.)")
     print()
 
     failures = run_download(args.urls, outdir, args.lufs, not args.no_normalize, trim=not args.no_trim)

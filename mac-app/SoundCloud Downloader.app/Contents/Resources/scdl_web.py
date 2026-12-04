@@ -38,6 +38,9 @@ class Job:
         self.resolving = False
         self.failed = 0
         self.outdir = scdl.default_outdir()
+        self.apple_music = self.outdir == scdl.apple_music_dir()
+        for name in scdl.rescue_hidden_files(self.outdir):      # fix files an older version hid
+            self.add(f"Renamed hidden file so Apple Music can see it: {name}")
         self.latest = None          # newest version on GitHub, if we could check
         self.restarting = False
         threading.Thread(target=self._check_latest_loop, daemon=True).start()
@@ -126,7 +129,7 @@ class Job:
                     if d.get(k):
                         it[k] = d[k]
             elif kind == "done":
-                it.update(stage="Added to Apple Music" if self.outdir == scdl.APPLE_MUSIC_DROP else "Done", pct=100)
+                it.update(stage="Added to Apple Music" if self.apple_music else "Saved", pct=100)
             elif kind == "failed":
                 it.update(stage="Failed", error=d["error"], pct=100)
 
@@ -137,6 +140,8 @@ class Job:
             self.running = True
             self.resolving = True
             self.log, self.items, self.failed = [], [], 0
+            self.outdir = scdl.default_outdir()       # re-check: Music may have been opened since launch
+            self.apple_music = self.outdir == scdl.apple_music_dir()
         threading.Thread(target=self._run, args=(urls, lufs, normalize, trim), daemon=True).start()
         return True
 
@@ -148,6 +153,9 @@ class Job:
                               progress_hook=self.progress, logger=self, trim=trim, on_event=self.on_event)
             n_ok = sum(1 for it in self.items if it["error"] is None)
             n_bad = sum(1 for it in self.items if it["error"] is not None)
+            if n_ok and self.apple_music and sys.platform == "darwin":
+                # Music only imports from its folder while it is running: make sure it is.
+                subprocess.Popen(["open", "-g", "-a", "Music"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             if n_bad:
                 self.add(f"Finished: {n_ok} added, {n_bad} failed.")
             elif not self.items:
@@ -165,7 +173,8 @@ class Job:
             done = sum(1 for it in self.items if it["pct"] >= 100)
             return {"running": self.running, "resolving": self.resolving, "log": self.log[-200:],
                     "items": self.items, "done_count": done, "outdir": str(self.outdir),
-                    "apple_music": self.outdir == scdl.APPLE_MUSIC_DROP,
+                    "apple_music": self.apple_music,
+                    "apple_music_dir_now": scdl.apple_music_dir() is not None,
                     "version": VERSION, "certifi": scdl.CERTIFI,
                     "latest": self.latest, "restarting": self.restarting}
 
