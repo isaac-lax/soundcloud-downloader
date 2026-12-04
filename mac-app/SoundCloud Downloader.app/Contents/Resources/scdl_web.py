@@ -181,6 +181,49 @@ class Job:
 
 job = Job()
 PAGE = (Path(__file__).resolve().parent / "index.html").read_text()
+SUPPORT_DIR = Path.home() / "Library/Application Support/SoundCloud Downloader"
+
+
+def _list_dir(folder: Path, limit=40):
+    if not folder.is_dir():
+        return None
+    out = []
+    try:
+        for f in sorted(folder.iterdir(), key=lambda f: f.stat().st_mtime, reverse=True)[:limit]:
+            st = f.stat()
+            out.append({"name": f.name, "hidden": f.name.startswith("."), "dir": f.is_dir(),
+                        "size_mb": round(st.st_size / 1e6, 2), "modified": time.strftime("%Y-%m-%d %H:%M", time.localtime(st.st_mtime))})
+    except OSError as e:
+        out.append({"name": f"(could not list: {e})", "hidden": False, "dir": False, "size_mb": 0, "modified": ""})
+    return out
+
+
+def _tail(path: Path, n=40):
+    try:
+        return path.read_text(errors="replace").splitlines()[-n:]
+    except OSError:
+        return None
+
+
+def diagnostics():
+    import platform
+    yt_version = getattr(getattr(yt_dlp_mod(), "version", None), "__version__", "?")
+    return {
+        "version": VERSION, "latest": job.latest, "python": platform.python_version(), "os": platform.platform(),
+        "ffmpeg": scdl.FFMPEG, "yt_dlp": yt_version, "certifi": scdl.CERTIFI,
+        "apple_music_candidates": [{"path": str(p), "exists": p.is_dir()} for p in scdl.APPLE_MUSIC_CANDIDATES],
+        "saving_to": str(job.outdir), "saving_to_is_apple_music": job.apple_music,
+        "saving_to_files": _list_dir(job.outdir),
+        "fallback_dir": str(scdl.FALLBACK_DIR), "fallback_files": _list_dir(scdl.FALLBACK_DIR),
+        "music_app_installed": Path("/System/Applications/Music.app").exists() or Path("/Applications/Music.app").exists(),
+        "app_dir": str(HERE), "support_dir": str(SUPPORT_DIR),
+        "app_log": _tail(SUPPORT_DIR / "app.log"), "server_log": _tail(SUPPORT_DIR / "server.log"),
+    }
+
+
+def yt_dlp_mod():
+    import yt_dlp
+    return yt_dlp
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -200,6 +243,8 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, PAGE, "text/html")
         elif self.path == "/status":
             self._send(200, job.status())
+        elif self.path == "/diag":
+            self._send(200, diagnostics())
         else:
             self._send(404, {"error": "not found"})
 

@@ -78,6 +78,13 @@
   <div class="card">
     <details id="logbox"><summary>Details</summary><pre id="log">Idle.</pre></details>
   </div>
+
+  <div class="card">
+    <details id="diagbox"><summary>Check setup</summary>
+      <div class="row" style="margin-top:10px"><span class="a" style="font-size:13px;color:var(--muted)">Where files go, what's in the folder, and the app's logs. Use Copy report to paste it into a chat.</span><button id="copydiag" style="margin-left:auto;padding:7px 14px;font-size:13px;background:transparent;color:var(--text);border:1px solid var(--line)">Copy report</button></div>
+      <pre id="diag" style="margin-top:10px;max-height:420px">Loading…</pre>
+    </details>
+  </div>
   <div class="card bar">
     <span id="ver"></span>
     <span id="upd"></span>
@@ -155,6 +162,35 @@ $('go').onclick = async () => {
   const j = await r.json();
   if (!r.ok) $('err').textContent = j.error; else $('urls').value = '';
   refresh();
+};
+let diagText = '';
+function fmtDiag(d) {
+  const files = (list, label) => list === null ? `${label}: (folder does not exist)` :
+    `${label}: ${list.length ? '' : '(empty)'}\n` + list.map(f => `  ${f.hidden ? '[HIDDEN] ' : ''}${f.dir ? '[folder] ' : ''}${f.name}  ${f.size_mb ? f.size_mb + ' MB  ' : ''}${f.modified}`).join('\n');
+  return [
+    `SoundCloud Downloader ${d.version}` + (d.latest ? ` (latest on GitHub: ${d.latest})` : ''),
+    `${d.os} · Python ${d.python} · yt-dlp ${d.yt_dlp} · certifi ${d.certifi ? 'yes' : 'NO'}`,
+    `ffmpeg: ${d.ffmpeg}`, `Music app installed: ${d.music_app_installed ? 'yes' : 'NO'}`, '',
+    'Apple Music import folder candidates:', ...d.apple_music_candidates.map(c => `  ${c.exists ? '[found]  ' : '[missing]'} ${c.path}`), '',
+    `Saving to: ${d.saving_to}  ${d.saving_to_is_apple_music ? '(Apple Music will import from here)' : '(NOT Apple Music)'}`,
+    files(d.saving_to_files, 'Files there (newest first)'), '',
+    d.saving_to !== d.fallback_dir ? files(d.fallback_files, `Fallback folder ${d.fallback_dir}`) : '', '',
+    `App code: ${d.app_dir}`, `Support folder: ${d.support_dir}`, '',
+    '--- app.log (last lines) ---', ...(d.app_log || ['(none)']), '',
+    '--- server.log (last lines) ---', ...(d.server_log || ['(none)']),
+  ].join('\n');
+}
+async function loadDiag() {
+  try { diagText = fmtDiag(await (await fetch('/diag', { cache: 'no-store' })).json()); }
+  catch (e) { diagText = 'Could not load: ' + e; }
+  $('diag').textContent = diagText;
+}
+$('diagbox').addEventListener('toggle', () => { if ($('diagbox').open) loadDiag(); });
+$('copydiag').onclick = async () => {
+  await loadDiag();
+  try { await navigator.clipboard.writeText(diagText); $('copydiag').textContent = 'Copied'; }
+  catch (e) { $('copydiag').textContent = 'Select the text and copy'; }
+  setTimeout(() => $('copydiag').textContent = 'Copy report', 2500);
 };
 $('restart').onclick = async () => {
   const r = await fetch('/update', { method: 'POST' });
