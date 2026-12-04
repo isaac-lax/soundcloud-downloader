@@ -14,7 +14,7 @@
   <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#glow)"/>
   <rect x="101.5" y="101.5" width="821" height="821" rx="185" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="3"/>
   <!-- waveform: symmetric rounded bars, the centre one runs down into an arrow -->
-  <g fill="url(#bar)">
+  <g fill="url(#bar)" transform="translate(0,16)">
     <rect x="252" y="440" width="40" height="112" rx="20"/>
     <rect x="322" y="392" width="40" height="208" rx="20"/>
     <rect x="392" y="330" width="40" height="332" rx="20"/>
@@ -24,6 +24,4 @@
     <rect x="672" y="392" width="40" height="208" rx="20"/>
     <rect x="742" y="440" width="40" height="112" rx="20"/>
   </g>
-  <!-- down chevron, light, sitting under the wave -->
-  <path d="M448 736 L517 804 L586 736" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
