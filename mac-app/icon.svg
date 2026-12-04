@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff7a2a"/><stop offset="1" stop-color="#e84d0c"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".5" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  <!-- macOS-style rounded square (inset like Apple's icons) -->
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#sheen)"/>
+  <!-- cloud -->
+  <g filter="url(#shadow)">
+    <path fill="#ffffff" d="M318 560 a118 118 0 0 1 22-234 a160 160 0 0 1 304-40 a128 128 0 0 1 86 274 Z"/>
+    <rect x="318" y="430" width="412" height="130" fill="#ffffff"/>
+  </g>
+  <!-- down arrow dropping out of the cloud -->
+  <g fill="none" stroke="#ff6a1f" stroke-width="54" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M512 330 V 505"/>
+    <path d="M428 435 L512 519 L596 435"/>
+  </g>
+  <!-- waveform bars under the cloud -->
+  <g fill="#ffffff" fill-opacity=".95">
+    <rect x="300" y="690" width="40" height="60"  rx="20"/>
+    <rect x="372" y="660" width="40" height="120" rx="20"/>
+    <rect x="444" y="630" width="40" height="180" rx="20"/>
+    <rect x="516" y="610" width="40" height="220" rx="20"/>
+    <rect x="588" y="650" width="40" height="140" rx="20"/>
+    <rect x="660" y="675" width="40" height="90"  rx="20"/>
+  </g>
+</svg>
