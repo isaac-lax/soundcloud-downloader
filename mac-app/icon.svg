@@ -1,35 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ff7a2a"/><stop offset="1" stop-color="#e84d0c"/>
+      <stop offset="0" stop-color="#3b3b40"/><stop offset="1" stop-color="#17171a"/>
     </linearGradient>
-    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/><stop offset=".5" stop-color="#ffffff" stop-opacity="0"/>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff4d4d"/>
     </linearGradient>
-    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
-      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000" flood-opacity=".28"/>
-    </filter>
+    <radialGradient id="glow" cx=".5" cy=".42" r=".55">
+      <stop offset="0" stop-color="#ff7a3d" stop-opacity=".22"/><stop offset="1" stop-color="#ff7a3d" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <!-- macOS-style rounded square (inset like Apple's icons) -->
   <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
-  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#sheen)"/>
-  <!-- cloud -->
-  <g filter="url(#shadow)">
-    <path fill="#ffffff" d="M318 560 a118 118 0 0 1 22-234 a160 160 0 0 1 304-40 a128 128 0 0 1 86 274 Z"/>
-    <rect x="318" y="430" width="412" height="130" fill="#ffffff"/>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#glow)"/>
+  <rect x="101.5" y="101.5" width="821" height="821" rx="185" fill="none" stroke="#ffffff" stroke-opacity=".07" stroke-width="3"/>
+  <!-- waveform: symmetric rounded bars, the centre one runs down into an arrow -->
+  <g fill="url(#bar)">
+    <rect x="252" y="440" width="40" height="112" rx="20"/>
+    <rect x="322" y="392" width="40" height="208" rx="20"/>
+    <rect x="392" y="330" width="40" height="332" rx="20"/>
+    <rect x="462" y="286" width="40" height="420" rx="20"/>
+    <rect x="532" y="286" width="40" height="420" rx="20"/>
+    <rect x="602" y="330" width="40" height="332" rx="20"/>
+    <rect x="672" y="392" width="40" height="208" rx="20"/>
+    <rect x="742" y="440" width="40" height="112" rx="20"/>
   </g>
-  <!-- down arrow dropping out of the cloud -->
-  <g fill="none" stroke="#ff6a1f" stroke-width="54" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M512 330 V 505"/>
-    <path d="M428 435 L512 519 L596 435"/>
-  </g>
-  <!-- waveform bars under the cloud -->
-  <g fill="#ffffff" fill-opacity=".95">
-    <rect x="300" y="690" width="40" height="60"  rx="20"/>
-    <rect x="372" y="660" width="40" height="120" rx="20"/>
-    <rect x="444" y="630" width="40" height="180" rx="20"/>
-    <rect x="516" y="610" width="40" height="220" rx="20"/>
-    <rect x="588" y="650" width="40" height="140" rx="20"/>
-    <rect x="660" y="675" width="40" height="90"  rx="20"/>
-  </g>
+  <!-- down chevron, light, sitting under the wave -->
+  <path d="M448 736 L517 804 L586 736" fill="none" stroke="#ffffff" stroke-opacity=".85" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
